@@ -1594,6 +1594,18 @@ function renderCharts() {
       }
     }
   });
+
+  // 窄螢幕時圖例移到圖下方並加高，避免項目被截掉
+  const narrowScreen = window.matchMedia('(max-width: 680px)');
+  const layoutGrowthChart = () => {
+    const chart = chartInst.growth;
+    chart.options.plugins.legend.position = narrowScreen.matches ? 'bottom' : 'right';
+    chart.options.aspectRatio = narrowScreen.matches ? 1 : 1.875;
+    chart.resize();
+    chart.update();
+  };
+  narrowScreen.addEventListener('change', layoutGrowthChart);
+  layoutGrowthChart();
 })();
 
 // ── Resume PDF preview ──
