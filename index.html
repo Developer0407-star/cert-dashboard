@@ -1635,11 +1635,13 @@ document.querySelectorAll('.edu-item.has-img, .edu-item.has-pdf, .work-item.has-
 });
 
 // ── Timeline Modal ──
-let timelineReady = false;
+let timelineChart = null;
 function openTimelineModal() {
   document.getElementById('timeline-modal').classList.remove('hidden');
-  if (timelineReady) return;
-  timelineReady = true;
+  // 每次開啟都重畫，文字與格線顏色跟著目前的深淺色模式
+  if (timelineChart) timelineChart.destroy();
+  const css = getComputedStyle(document.documentElement);
+  const themeColor = name => css.getPropertyValue(name).trim();
 
   // Data: [label, startYear (decimal, for bar position only), endYear (decimal, for bar position only), color, exactDateLabel (must match the corresponding .edu-item/.work-item data-date exactly)]
   const segments = [
@@ -1658,7 +1660,7 @@ function openTimelineModal() {
   const durations = segments.map(s => s[2] - s[1]);
   const colors = segments.map(s => s[3]);
 
-  new Chart(document.getElementById('chart-timeline-career'), {
+  timelineChart = new Chart(document.getElementById('chart-timeline-career'), {
     type: 'bar',
     data: {
       labels,
@@ -1686,12 +1688,12 @@ function openTimelineModal() {
           stacked: true,
           min: 0, max: maxY - minY,
           ticks: {
-            font: { size: 10 }, color: '#888',
+            font: { size: 10 }, color: themeColor('--muted'),
             callback: v => `${Math.round(v + minY)}`
           },
-          grid: { color: '#F0F0EE' }
+          grid: { color: themeColor('--border') }
         },
-        y: { stacked: true, grid: { display: false }, ticks: { font: { size: 11 }, color: '#444' } }
+        y: { stacked: true, grid: { display: false }, ticks: { font: { size: 11 }, color: themeColor('--text') } }
       }
     }
   });
