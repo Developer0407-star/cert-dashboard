@@ -1371,7 +1371,18 @@ document.getElementById('pdf-modal').addEventListener('click', e => {
 document.getElementById('open-chart').addEventListener('click', () => {
   document.getElementById('chart-modal').classList.remove('hidden');
   renderCharts();
+  themeCategoryChart();
 });
+// 類別分布的文字與格線跟著目前的深淺色模式（每次開啟都重新套色）
+function themeCategoryChart() {
+  const css = getComputedStyle(document.documentElement);
+  const themeColor = name => css.getPropertyValue(name).trim();
+  const { x, y } = chartInst.category.options.scales;
+  x.grid.color = themeColor('--border');
+  x.ticks.color = themeColor('--muted');
+  y.ticks.color = themeColor('--text');
+  chartInst.category.update('none');
+}
 function closeChartModal() {
   document.getElementById('chart-modal').classList.add('hidden');
 }
