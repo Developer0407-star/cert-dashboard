@@ -1371,17 +1371,24 @@ document.getElementById('pdf-modal').addEventListener('click', e => {
 document.getElementById('open-chart').addEventListener('click', () => {
   document.getElementById('chart-modal').classList.remove('hidden');
   renderCharts();
-  themeCategoryChart();
+  themeCharts();
 });
-// 類別分布的文字與格線跟著目前的深淺色模式（每次開啟都重新套色）
-function themeCategoryChart() {
+// 統計圖表的文字與格線跟著目前的深淺色模式（開啟彈窗、切換模式時套色）
+function themeCharts() {
   const css = getComputedStyle(document.documentElement);
   const themeColor = name => css.getPropertyValue(name).trim();
-  const { x, y } = chartInst.category.options.scales;
-  x.grid.color = themeColor('--border');
-  x.ticks.color = themeColor('--muted');
-  y.ticks.color = themeColor('--text');
-  chartInst.category.update('none');
+  const grid = themeColor('--border'), muted = themeColor('--muted'), text = themeColor('--text');
+  Object.entries(chartInst).forEach(([name, chart]) => {
+    const { x, y } = chart.options.scales;
+    x.grid.color = grid;
+    x.ticks.color = muted;
+    // 類別分布的 y 軸是類別名稱，其他兩張是數字
+    y.ticks.color = name === 'category' ? text : muted;
+    if (name !== 'category') y.grid.color = grid;
+    if (name === 'timeline') y.title.color = muted;
+    if (name === 'growth') chart.options.plugins.legend.labels.color = text;
+    chart.update();
+  });
 }
 function closeChartModal() {
   document.getElementById('chart-modal').classList.add('hidden');
@@ -1569,7 +1576,7 @@ function renderCharts() {
       borderWidth: 1,
       borderRadius: 3,
     }));
-  new Chart(document.getElementById('chart-growth'), {
+  chartInst.growth = new Chart(document.getElementById('chart-growth'), {
     type: 'bar',
     data: { labels: yearLabels, datasets },
     options: {
@@ -1745,6 +1752,7 @@ function applyTheme(dark) {
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   themeToggle.textContent = dark ? '☀️' : '🌙';
   themeToggle.title = dark ? '切換淺色模式' : '切換深色模式';
+  themeCharts();
 }
 (function initTheme() {
   const saved = localStorage.getItem('theme');
